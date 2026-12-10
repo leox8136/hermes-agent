@@ -28,8 +28,5 @@ the Telegram gateway.
   CLI/gateway deployments.
 - Docker's standalone publishing and Sandbox image publishing retain upstream
   repository guards. Build/test workflows are distinct from release publishing.
-- The upstream-disabled experimental Desktop E2E remains disabled. The known
-  tmux resize/scrollback failure remains visible in manual full Python E2E;
-  moving it out of daily CI is not a fix for that failure.
 
 Local verification: `bash scripts/ci/run_ops_tests.sh`.

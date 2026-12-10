@@ -2,14 +2,14 @@
 
 import pytest
 
-from tools.approval import check_all_command_guards, check_dangerous_command, disable_session_yolo, enable_session_yolo
-from tools.approval_context import reset_current_session_key, set_current_session_key
+from approval.gate import check_all_command_guards, check_dangerous_command, disable_session_yolo, enable_session_yolo
+from approval.context import reset_current_session_key, set_current_session_key
 
 
 RESTARTS = [
     "reboot", "sudo /sbin/reboot", "systemctl reboot", "systemctl --force reboot",
     "shutdown -r now", "shutdown --reboot +1", "shutdown -fr now", "shutdown -f -r now",
-    "init 6", "telinit 6", "true && (sudo reboot)", "{ reboot; }",
+    "timeout 5 reboot", "su -c reboot", "busybox reboot", "busybox init 6", "init 6", "telinit 6", "true && (sudo reboot)", "{ reboot; }",
     'bash -c "shutdown -r now"', 'echo "$(grep x f; reboot)"',
 ]
 
@@ -55,7 +55,7 @@ def test_restart_obeys_operator_approval(approval_home, monkeypatch, guard, env_
         assert not result.get("hardline"), (command, result)
         assert bool(calls) is (mode == "manual"), command
     if mode == "manual":
-        for command in ["echo reboot", "echo 'shutdown -r now'", "grep -F 'sudo reboot' notes.md"]:
+        for command in ["timeout 5 echo reboot", "echo reboot", "echo 'shutdown -r now'", "grep -F 'sudo reboot' notes.md"]:
             calls = []
             result = guard(command, env_type, approval_callback=lambda *a, **kw: calls.append(a) or "deny")
             assert result["approved"] is True and not calls, (command, result)
